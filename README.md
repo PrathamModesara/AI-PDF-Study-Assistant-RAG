@@ -1,88 +1,106 @@
-# AI-Powered PDF Study Assistant using RAG
+# AI PDF Study Assistant – Advanced RAG Pipeline
 
-An intelligent PDF question-answering application built using **Retrieval-Augmented Generation (RAG)**. The application allows users to upload PDF documents, ask questions about their content, and receive context-aware answers using semantic search and Google's Gemini API.
+An AI-powered PDF Study Assistant built using **Retrieval-Augmented Generation (RAG)** that allows users to upload multiple PDF documents, ask questions, retrieve relevant information, and generate context-aware answers using Google's Gemini API.
+
+The project combines semantic search, keyword search, hybrid retrieval, and Cross-Encoder reranking to improve document retrieval and answer relevance. It also supports document-aware retrieval for comparing information across multiple PDFs.
 
 ## Project Overview
 
-The AI PDF Study Assistant helps users understand and revise information from lengthy PDF documents without manually searching through every page.
+Reading and searching through lengthy PDF documents can be time-consuming, especially when users need to find specific information across multiple files.
 
-It uses a Retrieval-Augmented Generation pipeline to retrieve relevant text from uploaded documents and provide answers based on the extracted context.
+This project addresses that problem by building an intelligent document question-answering system.
+
+Users can upload PDF documents and interact with their contents through a Streamlit chatbot. Instead of relying only on an LLM's existing knowledge, the application retrieves relevant document content and uses it as context to generate answers.
 
 ## Key Features
 
-- **PDF Upload:** Upload PDF documents through an interactive Streamlit interface.
-- **Text Extraction:** Extract textual content from PDF documents using PyMuPDF.
-- **Text Chunking:** Divide extracted content into smaller overlapping text chunks.
-- **Embedding Generation:** Convert text chunks into numerical vector representations using Sentence Transformers.
-- **Semantic Search:** Find relevant document sections using FAISS vector similarity search.
-- **AI-Powered Answers:** Generate context-aware answers using Google's Gemini API.
-- **Source References:** Display relevant page numbers and retrieved text chunks.
-- **Interactive Chatbot:** Ask multiple questions about the uploaded PDF through a Streamlit interface.
-
-## Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Python | Core programming language |
-| Streamlit | Interactive web application |
-| PyMuPDF | PDF text extraction |
-| Sentence Transformers | Text embeddings |
-| all-MiniLM-L6-v2 | Pretrained embedding model |
-| FAISS | Vector similarity search |
-| Google Gemini API | AI-powered answer generation |
-| NumPy | Numerical operations |
-| python-dotenv | Environment variable management |
+- **Multi-PDF Upload:** Upload and process multiple PDF documents in one session.
+- **PDF Text Extraction:** Extract text and page-level information using PyMuPDF.
+- **Intelligent Text Chunking:** Divide extracted content into smaller overlapping chunks for efficient retrieval.
+- **Semantic Search:** Generate text embeddings using Sentence Transformers and retrieve semantically similar content.
+- **Vector Search with FAISS:** Perform efficient similarity search using FAISS.
+- **Keyword Search with BM25:** Retrieve relevant content based on keyword matching.
+- **Hybrid Search:** Combine semantic and keyword retrieval using Reciprocal Rank Fusion (RRF).
+- **Cross-Encoder Reranking:** Rerank retrieved candidates to improve relevance.
+- **Document-Aware Retrieval:** Preserve representation from different documents when answering comparison questions.
+- **Context-Grounded Answers:** Generate answers using retrieved document context through Google's Gemini API.
+- **Source References:** Display document names and page references associated with retrieved information.
+- **Retrieval Evaluation:** Evaluate retrieval performance using Precision@K, Recall@K, and Mean Reciprocal Rank (MRR).
 
 ## System Architecture
 
 ```text
-             User
-              |
-              v
-       Streamlit Interface
-              |
-              v
-         Upload PDF
-              |
-              v
-        Text Extraction
-          (PyMuPDF)
-              |
-              v
-         Text Chunking
-       (Chunk + Overlap)
-              |
-              v
+              User
+               |
+               v
+       Streamlit Application
+               |
+               v
+        Upload Multiple PDFs
+               |
+               v
+        PDF Text Extraction
+             PyMuPDF
+               |
+               v
+          Text Chunking
+        Chunk Size: 800
+        Overlap: 120
+               |
+               v
        Embedding Generation
-   (Sentence Transformers)
-              |
-              v
-          FAISS Index
-              |
-              |
-       User Question
-              |
-              v
-       Query Embedding
-              |
-              v
-       Semantic Retrieval
-              |
-              v
-      Relevant Text Chunks
-              |
-              v
-       Context Augmentation
-              |
-              v
+       Sentence Transformers
+       all-MiniLM-L6-v2
+               |
+               v
+        +---------------+
+        |               |
+        v               v
+    FAISS Search     BM25 Search
+   Semantic Search  Keyword Search
+        |               |
+        +-------+-------+
+                |
+                v
+          Hybrid Search
+     Reciprocal Rank Fusion
+                |
+                v
+       Cross-Encoder Reranking
+                |
+                v
+       Document-Aware Retrieval
+                |
+                v
+        Relevant PDF Context
+                |
+                v
         Gemini API (LLM)
-              |
-              v
-        Generated Answer
-              |
-              v
-        Streamlit Chat UI
+                |
+                v
+        Context-Grounded Answer
+                |
+                v
+       Answer + Source References
 ```
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Frontend | Streamlit |
+| PDF Processing | PyMuPDF |
+| Embedding Model | Sentence Transformers |
+| Embedding Model Name | all-MiniLM-L6-v2 |
+| Vector Search | FAISS |
+| Keyword Retrieval | BM25 |
+| Hybrid Retrieval | Reciprocal Rank Fusion |
+| Reranking | Cross-Encoder |
+| LLM | Google Gemini API |
+| Numerical Processing | NumPy |
+| Environment Management | python-dotenv |
+| Evaluation | Precision@K, Recall@K, MRR |
 
 ## Project Structure
 
@@ -90,61 +108,162 @@ It uses a Retrieval-Augmented Generation pipeline to retrieve relevant text from
 AI-PDF-Study-Assistant-RAG/
 │
 ├── app.py
+│   └── Streamlit application and chatbot interface
+│
+├── rag_pipeline.py
+│   └── PDF processing, embeddings, retrieval,
+│       hybrid search, reranking and evaluation
+│
 ├── requirements.txt
+│   └── Project dependencies
+│
+├── README.md
+│   └── Project documentation
+│
 ├── .env
-├── .gitignore
-└── README.md
+│   └── Gemini API configuration (not committed)
+│
+└── .gitignore
+    └── Files excluded from Git tracking
 ```
+
+## How the RAG Pipeline Works
+
+### 1. PDF Text Extraction
+
+The application uses PyMuPDF to extract text from uploaded PDF documents.
+
+Extracted information includes:
+- PDF document name
+- Page number
+- Extracted text
+
+### 2. Text Chunking
+
+Extracted text is divided into smaller chunks to make retrieval more effective.
+
+Current configuration:
+
+| Parameter | Value |
+|---|---:|
+| Chunk Size | 800 characters |
+| Chunk Overlap | 120 characters |
+
+Overlapping chunks help preserve contextual continuity between adjacent sections.
+
+### 3. Embedding Generation
+
+The Sentence Transformer model `all-MiniLM-L6-v2` converts text chunks into numerical vector representations.
+
+These embeddings capture semantic information and allow the application to retrieve content based on meaning rather than exact keyword matches.
+
+### 4. Semantic Search Using FAISS
+
+FAISS stores and searches document embeddings.
+
+The application uses:
+- `IndexFlatIP`
+- Normalized embeddings
+- Inner product similarity
+
+With normalized embeddings, inner product similarity corresponds to cosine similarity.
+
+### 5. Keyword Search Using BM25
+
+BM25 retrieves document chunks based on keyword relevance.
+
+This complements semantic search, particularly when questions contain specific technical terms, names, or phrases.
+
+### 6. Hybrid Search Using RRF
+
+The application combines semantic and keyword search results using Reciprocal Rank Fusion.
+
+RRF combines rankings from different retrieval methods to produce a unified candidate list.
+
+### 7. Cross-Encoder Reranking
+
+A Cross-Encoder evaluates the relevance of retrieved question-and-document pairs.
+
+Model used:
+
+`cross-encoder/ms-marco-MiniLM-L-6-v2`
+
+It reranks candidate chunks so that more relevant information can be prioritized before generation.
+
+### 8. Document-Aware Retrieval
+
+For comparison questions, the retrieval process considers chunks from different uploaded documents.
+
+This helps the system retrieve information from multiple PDFs rather than allowing one document to dominate the retrieved context.
+
+### 9. Answer Generation
+
+Retrieved document content is passed to Google's Gemini API.
+
+The LLM generates a response using the supplied context, helping reduce unsupported answers and keeping responses relevant to the uploaded documents.
+
+### 10. Retrieval Evaluation
+
+The project includes retrieval evaluation metrics:
+
+- **Precision@K:** Measures the proportion of retrieved results that are relevant within the selected top K results.
+- **Recall@K:** Measures how many relevant results are retrieved from the known relevant set.
+- **Mean Reciprocal Rank (MRR):** Measures how highly the first relevant result appears in the ranking.
 
 ## Installation and Setup
 
-### 1. Clone the Repository
+### Prerequisites
+
+- Python 3.10 or later
+- Git
+- Google Gemini API key
+- Visual Studio Code or another Python IDE
+
+### Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/AI-PDF-Study-Assistant-RAG.git
+git clone https://github.com/PrathamModesara/AI-PDF-Study-Assistant-RAG.git
 ```
 
-### 2. Navigate to the Project Directory
+Navigate to the project directory:
 
 ```bash
 cd AI-PDF-Study-Assistant-RAG
 ```
 
-### 3. Create a Virtual Environment
+### Step 2: Create a Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 
-### 4. Activate the Virtual Environment
-
-**Windows:**
+Activate it on Windows:
 
 ```bash
 venv\Scripts\activate
 ```
 
-### 5. Install Dependencies
+### Step 3: Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 6. Configure Gemini API Key
+### Step 4: Configure the Gemini API Key
 
 Create a `.env` file in the project root directory.
 
-Add your API key:
+Add:
 
 ```env
 GEMINI_API_KEY=your_actual_gemini_api_key
 ```
 
-Get your API key from [Google AI Studio](https://aistudio.google.com/app/apikey).
+Replace the placeholder with your own API key.
 
-**Important:** Never share or upload your `.env` file to GitHub.
+Never upload your `.env` file or expose your API key on GitHub.
 
-### 7. Run the Application
+### Step 5: Run the Application
 
 ```bash
 streamlit run app.py
@@ -152,93 +271,88 @@ streamlit run app.py
 
 The application will open in your browser.
 
-## How to Use
+## Requirements
 
-1. Launch the Streamlit application.
-2. Upload a PDF document.
-3. Click the Process PDF button.
-4. Wait for text extraction, chunking, and embedding generation.
-5. Enter a question related to the uploaded document.
-6. The system retrieves the most relevant text chunks using FAISS.
-7. Gemini generates an answer based on the retrieved context.
-8. Review the generated answer and its source page references.
+The project dependencies are:
 
-## Example Questions
+```text
+streamlit
+pymupdf
+sentence-transformers
+faiss-cpu
+numpy
+google-genai
+python-dotenv
+rank-bm25
+pandas
+```
 
-Using a Python interview preparation PDF, users can ask:
+## Example Use Cases
 
-- What is the difference between a list and a tuple?
-- Explain the LEGB rule in Python.
-- How do Python generators work?
-- What is NumPy broadcasting?
-- Explain the difference between `loc` and `iloc` in pandas.
-- How can I find the second-largest unique number in Python?
-
-## RAG Pipeline Explanation
-
-**1. Document Loading**
-
-PyMuPDF extracts text and page information from the uploaded PDF.
-
-**2. Text Chunking**
-
-The extracted text is divided into smaller chunks with overlapping content to preserve context between sections.
-
-**3. Embedding Generation**
-
-Sentence Transformers converts each chunk into a 384-dimensional vector using `all-MiniLM-L6-v2`.
-
-**4. Vector Indexing**
-
-FAISS stores the vectors and enables efficient similarity-based retrieval.
-
-**5. Semantic Retrieval**
-
-The user's question is converted into an embedding, and FAISS retrieves the most relevant document chunks.
-
-**6. Context Augmentation**
-
-The retrieved chunks are added to the prompt along with the user's question.
-
-**7. Answer Generation**
-
-Google Gemini generates a response using the retrieved document context.
+- Summarizing academic PDFs and study materials.
+- Asking questions about technical documentation.
+- Comparing skills across resumes and interview preparation guides.
+- Retrieving specific concepts from multiple PDF files.
+- Finding relevant information in lengthy reports.
+- Preparing for technical interviews using uploaded learning materials.
 
 ## Current Limitations
 
-- The current implementation processes and stores the vector index in application memory.
-- The PDF needs to be processed again after restarting the application.
-- Answer quality depends on document quality and retrieval relevance.
-- The application currently focuses on text-based PDFs; scanned documents may require OCR.
-- The application uses a pretrained embedding model rather than fine-tuning it on a custom dataset.
+- The application extracts text from PDFs; scanned documents may require OCR.
+- Retrieval quality depends on document quality, chunking, and the relevance of the query.
+- Cross-Encoder reranking introduces additional computational overhead.
+- Gemini API usage depends on API availability, usage limits, and network connectivity.
+- Retrieval evaluation metrics depend on the quality of the supplied relevance ground truth.
+- Current evaluation focuses on retrieval performance and does not independently establish answer faithfulness or factual correctness.
+- The current implementation is designed as a learning and demonstration project rather than a production-scale document platform.
 
-## Future Improvements
+## Future Enhancements
 
-- Support multiple PDF documents simultaneously.
-- Add persistent vector storage using ChromaDB or FAISS index files.
-- Implement hybrid search using BM25 and semantic retrieval.
-- Add OCR support for scanned PDF documents.
-- Implement RAG evaluation using retrieval and answer-quality metrics.
-- Add conversation memory and document-level filtering.
-- Deploy the application using Streamlit Community Cloud or another hosting platform.
+Potential improvements include:
+
+- Multi-Query Retrieval and Query Expansion.
+- Advanced semantic and recursive chunking strategies.
+- OCR support for scanned PDF documents.
+- Persistent vector database storage.
+- Conversation memory for follow-up questions.
+- Answer evaluation using faithfulness and answer relevance metrics.
+- Retrieval latency and performance monitoring.
+- Deployment using cloud infrastructure.
+- User authentication and document management.
 
 ## Skills Demonstrated
 
-- Python Programming
-- Natural Language Processing (NLP)
-- Generative AI
-- Retrieval-Augmented Generation (RAG)
-- Vector Embeddings
-- Semantic Search
-- FAISS Vector Database
-- API Integration
-- Streamlit Development
-- AI Application Development
+This project demonstrates practical experience in:
+
+**Python Development**
+- Python programming
+- Modular application development
+- API integration
+- Environment and dependency management
+
+**Data Science and NLP**
+- Text preprocessing
+- Text embeddings
+- Semantic similarity
+- Natural Language Processing
+- Information retrieval
+
+**AI and Machine Learning**
+- Retrieval-Augmented Generation
+- Vector similarity search
+- Hybrid retrieval
+- Cross-Encoder reranking
+- Large Language Model integration
+- Model evaluation concepts
+
+**Data Engineering and Application Development**
+- PDF data extraction
+- Data transformation
+- Streamlit application development
+- Retrieval pipeline design
 
 ## Author
 
 **Pratham Modesara**
 
-Master's Student | Alliance University, Bangalore
-
----
+Master's Student – Alliance University, Bangalore

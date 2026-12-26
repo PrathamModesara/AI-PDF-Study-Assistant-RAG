@@ -83,6 +83,77 @@ Users can upload PDF documents and interact with their contents through a Stream
                 v
        Answer + Source References
 ```
+## RAG Testing & Evaluation
+
+The AI PDF Study Assistant was tested using multiple PDF documents to evaluate retrieval accuracy, answer quality, source attribution, and handling of questions outside the uploaded document context.
+
+### 1. Functional Testing
+
+| Test Case | Expected Behaviour | Observed Result |
+|---|---|---|
+| Python interview topics | Retrieve relevant Python topics | Passed |
+| Resume vs interview guide | Compare skills across documents | Passed |
+| Python programming concepts | Retrieve relevant concepts | Passed |
+| Python collections | Explain lists, tuples, sets, and dictionaries | Passed |
+| Out-of-context question | Reject unsupported questions | Passed |
+| Python priority-order retrieval | Retrieve the relevant interview guide pages | Passed |
+
+### 2. Retrieval Testing
+
+**Test Question:** What Python programming concepts are covered in the interview guide?
+
+Retrieved documents:
+
+| Document | Page | Cross-Encoder Score |
+|---|---:|---:|
+| Python Interview Revision Guide | 2 | 4.9043 |
+| Python Interview Revision Guide | 1 | 4.8703 |
+| Python Interview Revision Guide | 13 | 2.0958 |
+
+The retrieval system identified the expected page containing the Python topic priority order and additional pages containing supporting information.
+
+### 3. Out-of-Context Question Testing
+
+**Test Question:** What is the weather forecasting process, and which machine learning algorithms are used for weather prediction?
+
+**Expected Behaviour:** The system should identify insufficient information in the uploaded PDFs rather than generate an unsupported answer.
+
+**Observed Result:** The system correctly responded that the requested information was not found in the retrieved context.
+
+The retrieved resume chunks had low Cross-Encoder scores:
+
+- -6.9926
+- -7.3035
+- -7.4714
+
+Despite retrieving irrelevant chunks, the answer-generation component correctly avoided producing a fabricated answer.
+
+### 4. Response-Time Observations
+
+| Test Scenario | Response Time |
+|---|---:|
+| Python interview topics | 13.76 seconds |
+| Resume and interview guide comparison | 28.97 seconds |
+| Python programming concepts | 11.00 seconds |
+| Python collections | 30.48 seconds |
+| Out-of-context question | 18.29 seconds |
+| Python priority-order retrieval | 22.54 seconds |
+
+These are individual observed response times, not controlled benchmark results. They include the application's retrieval and answer-generation workflow.
+
+### 5. Improvements Identified
+
+1. Implement relevance filtering to reduce irrelevant retrieved chunks.
+2. Evaluate Single-Query and Multi-Query retrieval using Precision@K, Recall@K, and Mean Reciprocal Rank (MRR).
+3. Measure retrieval time separately from answer-generation time.
+4. Optimize query expansion and Gemini API latency.
+5. Improve retrieval evaluation using manually verified relevance labels.
+
+### 6. Evaluation Status
+
+The functional tests above demonstrate document retrieval, multi-document question answering, source attribution, and out-of-context handling.
+
+Quantitative Single-Query vs Multi-Query benchmarking is a separate evaluation task and should be documented after its results have been collected.
 
 ## Technology Stack
 
